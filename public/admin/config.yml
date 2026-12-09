@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+backend:
+  name: github
+  repo: Zhonglizheng/Zhonglizheng.github.io
+  branch: main
+
+site_url: https://zhonglizheng.github.io
+display_url: https://zhonglizheng.github.io
+
+media_folder: public/images/blog
+public_folder: /images/blog
+
+collections:
+  - name: blog
+    label: 博客文章
+    label_singular: 文章
+    folder: src/content/blog
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} ({{pubDate}})'
+    sortable_fields:
+      fields: ['pubDate', 'title']
+      default:
+        field: pubDate
+        direction: descending
+    fields:
+      - name: title
+        label: 文章标题
+        widget: string
+        required: true
+      - name: description
+        label: 摘要描述
+        widget: text
+        required: true
+      - name: pubDate
+        label: 发布日期
+        widget: datetime
+        date_format: 'YYYY-MM-DD'
+        time_format: false
+        format: 'YYYY-MM-DD'
+        required: true
+      - name: updatedDate
+        label: 更新日期（可选）
+        widget: datetime
+        date_format: 'YYYY-MM-DD'
+        time_format: false
+        format: 'YYYY-MM-DD'
+        required: false
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+        default: ['随笔']
+      - name: featured
+        label: 设为精选
+        widget: boolean
+        default: false
+        required: false
+      - name: draft
+        label: 草稿（勾选后不会公开发布）
+        widget: boolean
+        default: false
+        required: false
+      - name: body
+        label: 正文内容
+        widget: markdown
+        required: true
