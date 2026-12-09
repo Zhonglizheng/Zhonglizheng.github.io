@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GITHUB_URL, REPO_URL } from '../consts';
+---
+
+<BaseLayout
+  title="关于"
+  description="关于 Zhenglizheng 以及这座基于 Astro 与 GitHub Pages 构建的个人博客。"
+>
+  <header class="page-header">
+    <h1 class="page-header__title">关于我与本站</h1>
+    <p class="page-header__desc">开发者、工具控，喜欢用清晰的脚本与结构化图表拆解复杂问题。</p>
+  </header>
+
+  <div class="prose">
+    <p>
+      你好，我是 <strong>Zhenglizheng</strong>（GitHub:{' '}
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">@Zhonglizheng</a>）。
+    </p>
+
+    <p>
+      在日常开发与折腾开发环境的过程中，我常常遇到一些「值得被自动化一次、以后再也不用重复踩坑」的细节问题——比如跨平台终端网络与代理环境的自检恢复（<a
+        href="https://github.com/Zhonglizheng/ClaudeLink"
+        target="_blank"
+        rel="noopener noreferrer">ClaudeLink</a>），或是把系统流程、架构推演沉淀为可版本化管理的图表文件（<a
+        href="https://github.com/Zhonglizheng/iodraw-files"
+        target="_blank"
+        rel="noopener noreferrer">iodraw-files</a>）。
+    </p>
+
+    <p>
+      建立这个个人博客的初衷很简单：拥有一块完全属于自己、不受平台算法干扰、可以用纯文本 Markdown 长期书写与检索的自留地。
+    </p>
+
+    <h2>关注方向</h2>
+    <ul>
+      <li><strong>开发工具与自动化</strong>：跨平台 CLI 工具、环境一键编排、AI 辅助编码工作流。</li>
+      <li><strong>网络与系统工程</strong>：代理/TUN 分流、IPv6 兼容性、高可靠终端环境配置。</li>
+      <li><strong>可视化思考</strong>：流程图、架构图、代码绘图（Diagram as Code）与知识结构化。</li>
+    </ul>
+
+    <h2>站点规格（Colophon）</h2>
+    <ul>
+      <li><strong>生成引擎</strong>：基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建，默认零客户端冗余框架脚本，首屏极速直出。</li>
+      <li><strong>视觉排版</strong>：纯原生 CSS（Vanilla CSS）纸墨双色主题，搭配 <em>Newsreader</em> / <em>Noto Serif SC</em> 衬线标题与 <em>JetBrains Mono</em> 等宽代码字体。</li>
+      <li><strong>部署托管</strong>：通过 GitHub Actions 自动构建并发布至 <strong>GitHub Pages</strong>，源码完全开源在 <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Zhonglizheng.github.io</a>。</li>
+    </ul>
+
+    <h2>保持联系</h2>
+    <p>
+      你可以通过 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a> 找到我，或者使用阅读器订阅本站的 <a href="/rss.xml">RSS Feed</a>。
+    </p>
+  </div>
+</BaseLayout>

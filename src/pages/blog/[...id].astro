@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+import { getPublishedPosts, estimateReadingMinutes } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => {
+    // posts are sorted newest-first, so older post is index + 1 and newer post is index - 1
+    const older = posts[index + 1]
+      ? { id: posts[index + 1].id, title: posts[index + 1].data.title }
+      : null;
+    const newer = posts[index - 1]
+      ? { id: posts[index - 1].id, title: posts[index - 1].data.title }
+      : null;
+
+    return {
+      params: { id: post.id },
+      props: { post, prevPost: older, nextPost: newer },
+    };
+  });
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingMinutes(post.body);
+---
+
+<BlogPost
+  {...post.data}
+  readingMinutes={readingMinutes}
+  headings={headings}
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content />
+</BlogPost>

@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { getPublishedPosts, estimateReadingMinutes } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+
+// Collect unique tags sorted by frequency
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const allTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+// Group posts by UTC year
+const groupedByYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const yr = post.data.pubDate.getUTCFullYear();
+  if (!groupedByYear.has(yr)) groupedByYear.set(yr, []);
+  groupedByYear.get(yr)!.push(post);
+}
+---
+
+<BaseLayout
+  title="文章归档"
+  description="Zhenglizheng 的全部技术文章、工程实践笔记与随笔归档。"
+>
+  <header class="page-header">
+    <h1 class="page-header__title">文章归档</h1>
+    <p class="page-header__desc">
+      共 {posts.length} 篇文章。支持按关键词即时检索，或点击标签按主题筛选。
+    </p>
+  </header>
+
+  <div class="filter-toolbar" role="search">
+    <div class="search-box">
+      <label for="post-search" class="skip-link">搜索文章标题或摘要</label>
+      <input
+        type="search"
+        id="post-search"
+        class="search-box__input"
+        placeholder="搜索文章标题、摘要或标签…"
+        autocomplete="off"
+      />
+    </div>
+
+    {
+      allTags.length > 0 && (
+        <div class="tag-bar" id="tag-filters" aria-label="文章标签筛选">
+          <button
+            type="button"
+            class="tag-btn is-active"
+            id="tag-filter-all"
+            data-tag=""
+          >
+            全部 ({posts.length})
+          </button>
+          {allTags.map(([tag, count], idx) => (
+            <button
+              type="button"
+              class="tag-btn"
+              id={`tag-filter-${idx}`}
+              data-tag={tag}
+            >
+              #{tag} ({count})
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div id="archive-container">
+    {
+      Array.from(groupedByYear.entries()).map(([year, yearPosts]) => (
+        <section class="year-group" data-year-group={year}>
+          <h2 class="year-group__heading">{year}</h2>
+          <ul class="post-list">
+            {yearPosts.map((post) => {
+              const mins = estimateReadingMinutes(post.body);
+              return (
+                <li
+                  class="post-row"
+                  data-post-item
+                  data-tags={post.data.tags.join(',')}
+                  data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+                >
+                  <a href={`/blog/${post.id}/`} class="post-row__link">
+                    <div class="post-row__date">
+                      <FormattedDate date={post.data.pubDate} />
+                      <div class="mono" style="font-size: 0.73rem; margin-top: 0.15rem; opacity: 0.78;">
+                        {mins} min read
+                      </div>
+                    </div>
+                    <div>
+                      <h3 class="post-row__title">{post.data.title}</h3>
+                      <p class="post-row__desc">{post.data.description}</p>
+                      {post.data.tags.length > 0 && (
+                        <div class="post-row__tags">
+                          {post.data.tags.map((tag) => (
+                            <span class="tag">#{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="empty-state" id="empty-search-state">
+    没有找到匹配当前筛选条件的文章，试试清除搜索词或切换标签。
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const searchInput = document.getElementById('post-search');
+    const tagButtons = Array.from(document.querySelectorAll('#tag-filters .tag-btn'));
+    const postItems = Array.from(document.querySelectorAll('[data-post-item]'));
+    const yearGroups = Array.from(document.querySelectorAll('[data-year-group]'));
+    const emptyState = document.getElementById('empty-search-state');
+
+    let activeTag = '';
+
+    const applyFilter = () => {
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visibleTotal = 0;
+
+      postItems.forEach((item) => {
+        const itemTags = (item.getAttribute('data-tags') || '').split(',').filter(Boolean);
+        const searchBlob = item.getAttribute('data-search') || '';
+        const matchTag = !activeTag || itemTags.includes(activeTag);
+        const matchQuery = !query || searchBlob.includes(query);
+        const show = matchTag && matchQuery;
+        item.style.display = show ? '' : 'none';
+        if (show) visibleTotal++;
+      });
+
+      yearGroups.forEach((group) => {
+        const hasVisible = Array.from(group.querySelectorAll('[data-post-item]')).some(
+          (el) => el.style.display !== 'none'
+        );
+        group.style.display = hasVisible ? '' : 'none';
+      });
+
+      if (emptyState) {
+        emptyState.style.display = visibleTotal === 0 ? 'block' : 'none';
+      }
+    };
+
+    const setActiveTag = (tag) => {
+      activeTag = tag;
+      tagButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', (btn.getAttribute('data-tag') || '') === activeTag);
+      });
+      applyFilter();
+    };
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveTag(btn.getAttribute('data-tag') || '');
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+
+    // Honor ?tag=... URL parameter
+    const urlTag = new URLSearchParams(window.location.search).get('tag');
+    if (urlTag) {
+      setActiveTag(urlTag);
+    }
+  })();
+</script>

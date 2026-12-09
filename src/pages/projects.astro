@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS, GITHUB_URL } from '../consts';
+---
+
+<BaseLayout
+  title="开源项目"
+  description="Zhenglizheng 构建与维护的开源工具、工程脚本与设计归档。"
+>
+  <header class="page-header">
+    <h1 class="page-header__title">开源与工具</h1>
+    <p class="page-header__desc">
+      自己日常高频使用、并持续维护的一些工程小工具与知识归档。所有源码均托管在{' '}
+      <a
+        href={GITHUB_URL}
+        id="projects-github-profile"
+        class="link-arrow"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub (@Zhonglizheng) ↗
+      </a>
+      。
+    </p>
+  </header>
+
+  <div class="project-grid">
+    {
+      PROJECTS.map((project, index) => (
+        <a
+          href={project.url}
+          id={`project-card-${index}`}
+          class="project-item"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="project-item__top">
+            <h2 class="project-item__name">
+              <span>{project.name}</span>
+              <span aria-hidden="true" style="font-size: 0.9rem; opacity: 0.65;">↗</span>
+            </h2>
+            <span class="project-item__meta mono">
+              {project.status} · {project.year}
+            </span>
+          </div>
+          <p class="project-item__tagline">{project.tagline}</p>
+          <p class="project-item__desc">{project.description}</p>
+          <div class="post-row__tags">
+            {project.tags.map((tag) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="editorial-note">
+    <strong>提示：</strong>想添加新项目时，只需要在仓库的{' '}
+    <code>src/consts.ts</code> 文件中往 <code>PROJECTS</code> 数组追加一项，提交代码后就会自动同步到这里。
+  </div>
+</BaseLayout>

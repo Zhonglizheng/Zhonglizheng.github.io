@@ -1,0 +1,32 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  wide?: boolean;
+  article?: boolean;
+  pubDate?: Date;
+}
+
+const { title, description, wide = false, article = false, pubDate } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={title} description={description} article={article} pubDate={pubDate} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link" id="skip-to-main">跳至正文</a>
+    <Header />
+    <main id="main-content">
+      <div class={wide ? 'container--wide' : 'container'}>
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>

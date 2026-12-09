@@ -1,0 +1,22 @@
+---
+import { SITE_AUTHOR, GITHUB_URL, REPO_URL } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <span>© {year} {SITE_AUTHOR}.</span>
+      <span> 基于 Astro 与 GitHub Pages 构建。</span>
+    </div>
+    <div class="site-footer__links mono">
+      <a href={GITHUB_URL} id="footer-github" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+      <a href={REPO_URL} id="footer-source" target="_blank" rel="noopener noreferrer">
+        Source
+      </a>
+      <a href="/rss.xml" id="footer-rss">RSS</a>
+    </div>
+  </div>
+</footer>

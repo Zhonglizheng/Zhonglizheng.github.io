@@ -1,0 +1,207 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import type { MarkdownHeading } from 'astro';
+
+interface NavPost {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  readingMinutes: number;
+  headings?: MarkdownHeading[];
+  prevPost?: NavPost | null;
+  nextPost?: NavPost | null;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  tags = [],
+  readingMinutes,
+  headings = [],
+  prevPost,
+  nextPost,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length >= 2;
+---
+
+<BaseLayout title={title} description={description} wide={hasToc} article={true} pubDate={pubDate}>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <div class={hasToc ? 'article-shell article-shell--with-toc' : 'article-shell'}>
+    <article>
+      <header class="article-header">
+        <div class="article-meta mono">
+          <FormattedDate date={pubDate} />
+          <span>·</span>
+          <span>约 {readingMinutes} 分钟阅读</span>
+          {
+            updatedDate && (
+              <>
+                <span>·</span>
+                <span>
+                  更新于 <FormattedDate date={updatedDate} />
+                </span>
+              </>
+            )
+          }
+        </div>
+        <h1 class="article-title">{title}</h1>
+        <p class="article-subtitle">{description}</p>
+        {
+          tags.length > 0 && (
+            <div class="post-row__tags">
+              {tags.map((tag) => (
+                <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="tag">
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <div class="prose" id="article-prose">
+        <slot />
+      </div>
+
+      <footer class="article-footer">
+        <div style="margin-bottom: 1.4rem;">
+          <a href="/blog" class="link-arrow" id="back-to-blog">← 返回全部文章</a>
+        </div>
+
+        {
+          (prevPost || nextPost) && (
+            <nav class="post-nav" aria-label="相邻文章导航">
+              {prevPost ? (
+                <a href={`/blog/${prevPost.id}/`} class="post-nav__item" id="nav-prev-post">
+                  <span class="post-nav__label mono">← 上一篇</span>
+                  <span class="post-nav__title">{prevPost.title}</span>
+                </a>
+              ) : (
+                <div />
+              )}
+              {nextPost ? (
+                <a
+                  href={`/blog/${nextPost.id}/`}
+                  class="post-nav__item post-nav__item--next"
+                  id="nav-next-post"
+                >
+                  <span class="post-nav__label mono">下一篇 →</span>
+                  <span class="post-nav__title">{nextPost.title}</span>
+                </a>
+              ) : (
+                <div />
+              )}
+            </nav>
+          )
+        }
+      </footer>
+    </article>
+
+    {
+      hasToc && (
+        <aside class="toc-aside" aria-label="文章目录">
+          <nav class="toc-box">
+            <p class="toc-box__title">目录 · Contents</p>
+            <ul class="toc-list">
+              {tocHeadings.map((heading) => (
+                <li>
+                  <a
+                    href={`#${heading.slug}`}
+                    class={`toc-link toc-link--depth-${heading.depth}`}
+                    data-toc-slug={heading.slug}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // 1. Reading progress bar
+    const progressBar = document.getElementById('reading-progress');
+    const prose = document.getElementById('article-prose');
+    if (progressBar && prose) {
+      const updateProgress = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = pct + '%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    }
+
+    // 2. Copy button for code blocks
+    const codeBlocks = document.querySelectorAll('#article-prose pre');
+    codeBlocks.forEach((pre, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.id = 'copy-code-btn-' + index;
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', '复制代码');
+
+      btn.addEventListener('click', async () => {
+        const text = pre.innerText || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1600);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+
+      wrapper.appendChild(btn);
+    });
+
+    // 3. TOC scrollspy
+    const tocLinks = Array.from(document.querySelectorAll('[data-toc-slug]'));
+    if (tocLinks.length > 0) {
+      const headings = tocLinks
+        .map((link) => document.getElementById(link.getAttribute('data-toc-slug')))
+        .filter(Boolean);
+
+      const onScroll = () => {
+        let activeId = headings[0]?.id;
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= 115) {
+            activeId = h.id;
+          }
+        }
+        tocLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.getAttribute('data-toc-slug') === activeId);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  })();
+</script>

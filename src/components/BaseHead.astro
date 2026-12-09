@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { SITE_TITLE, SITE_AUTHOR } from '../consts';
+
+interface Props {
+  title: string;
+  description: string;
+  article?: boolean;
+  pubDate?: Date;
+}
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { title, description, article = false, pubDate } = Astro.props;
+const fullTitle = title === SITE_TITLE ? `${SITE_TITLE} — 个人博客与数字花园` : `${title} · ${SITE_TITLE}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={SITE_TITLE}
+  href={new URL('rss.xml', Astro.site)}
+/>
+<meta name="generator" content={Astro.generator} />
+<meta name="author" content={SITE_AUTHOR} />
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@500;600&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="canonical" href={canonicalURL} />
+<title>{fullTitle}</title>
+<meta name="title" content={fullTitle} />
+<meta name="description" content={description} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:url" content={Astro.url} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content={SITE_TITLE} />
+{pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary" />
+<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:title" content={fullTitle} />
+<meta property="twitter:description" content={description} />
+
+<!-- Prevent Flash of Wrong Theme -->
+<script is:inline>
+  (function () {
+    const stored = typeof localStorage !== 'undefined' && localStorage.getItem('theme');
+    const prefersDark =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = stored || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>

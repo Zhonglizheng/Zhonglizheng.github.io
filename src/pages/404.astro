@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面未找到 (404)" description="抱歉，你访问的页面不存在或已被移动。">
+  <section style="padding: 3rem 0;">
+    <p class="mono" style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">
+      ERROR 404
+    </p>
+    <h1 style="font-size: 2.2rem; margin-bottom: 0.85rem;">这页纸似乎还是空白的。</h1>
+    <p style="color: var(--text-secondary); max-width: 48ch; margin-bottom: 1.6rem;">
+      你访问的链接可能已经变更，或者尚未写下。不妨回到首页或浏览文章归档。
+    </p>
+    <div class="intro__links">
+      <a href="/" class="link-arrow" id="error-back-home">← 返回首页</a>
+      <a href="/blog" class="link-arrow" id="error-browse-blog">浏览文章归档</a>
+    </div>
+  </section>
+</BaseLayout>
